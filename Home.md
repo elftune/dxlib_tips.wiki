@@ -7,7 +7,21 @@
 DxLibのライセンスは[こちら](https://dxlib.xsrv.jp/dxlicense.html)  
 - わりとサーバー移転するので注意
 - 新ネタは上に追記するスタイルなので注意
----
+
+***
+
+## アニメーション中のシェイプの状態
+
+VMD情報付きのMV1でシェイプ (PmxEditorで言うモーフ) を動かしている時、例えばまばたきがどのくらい (0.0～1.0) かを知りたいことがある。特に口 (くち) のシェイプの場合、すでに口パクをしている時に同じカテゴリのシェイプを動かすと、非常に見苦しい表情になって破綻する。  
+しかし、なぜかDxLibではアニメーションによるシェイプの数値を知る方法が無い。  
+'MV1GetShapeRate' という関数は 'MV1SetShapeRate' でセットした数値を知るための物なので、何もセットしていなければ 0.0 しか返さない。  
+
+まばたきをしている最中にダメージをくらって ＞＜ のシェイプにしたい場合、仕方ないので  
+隠し関数である `MV1SetAttachAnimUseShapeFlag` で FALSE を指定し、VMDアニメーションによる動きを止め、  
+全てのシェイプを 0.0 にし、必要なシェイプを `MV1SetShapeRate` で動かす。  
+注意が必要なのは、`MV1SetAttachAnimUseShapeFlag` は全てのシェイプに影響があること。目だけ独自に動かしたい、あとはアニメーション情報で動いて、ということはできない。
+
+***
 
 ## VRM(.vrm)をPMX(.pmx)に変換してMMDやDxLibで使う
 
@@ -232,7 +246,7 @@ int SetCreateSoundDataType(DX_SOUNDDATATYPE_FILE); // ストリームモード�
 
 int SetCreateSoundDataType(DX_SOUNDDATATYPE_MEMNOPRESS); // 通常読み込みモードに戻す
 ```
-（デフォルトは通常読み込みモードです）
+（デフォルトは通常読み込みモード）
 
 
 ***
