@@ -84,7 +84,8 @@ PmxViewの方でCtrl-Aをして全ての頂点を選択
 ↓  
 プラグインでウェイトを全て書き出し(ウェイト.txt)  
 ↓  
-ウェイト.txtを以下のように編集 (ここに置いた Replace.MAC を使うとよいだろう)  
+ウェイト.txtを以下のように編集 ([ここ](https://github.com/elftune/dxlib_tips)に置いである 秀丸エディタ用マクロの  
+Replace.MAC を使うとよいだろう)  
 - J_Adj_R_LowerLegとJ_Sec_R_LowerLegを右ひざに置換  
 - J_Adj_R_UpperLegを右足に置換  
 - 左も同様に置換  
