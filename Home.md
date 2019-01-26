@@ -25,15 +25,15 @@ while (CheckHandleASyncLoad(nHandle) != FALSE)
 }
 ```
 
-非同期処理はメインスレッド側のProcessMessage()で行われるため、上のようにちょっとループで読みたい、という場合にはループ内に書いておく必要あり。「メインスレッド側の」がポイントで、スレッド内でProcessMessage()を普通に呼んでも進行しないので注意。  
+非同期処理はメインスレッド側の `ProcessMessage()` で行われるため、上のようにちょっとループで読みたい、という場合にはループ内に書いておく必要あり。「メインスレッド側の」がポイントで、スレッド内で `ProcessMessage()` を普通に呼んでも進行しないので注意。  
 
-ちなみに、DxLibではマルチスレッドでのプログラミングは推奨されない。作者さん曰く保証できないとのこと。実際、スレッドセーフではない設計なので、特にグラフィック（画像、動画、3Dモデル) をスレッドで読もうとすると描画スレッドでデッドロックして落ちる。  
+ちなみに、DxLibではマルチスレッドでのプログラミングは推奨されない。作者さん曰く「保証できない」とのこと。実際、特にグラフィック（画像、動画、3Dモデル) をスレッド中に読もうとすると描画スレッドでデッドロックして落ちる。  
 
 ***
 
 ## アニメーション中のシェイプの状態
 
-VMD情報付きのMV1でシェイプ (PmxEditorで言うモーフ) を動かしている時、例えばまばたきがどのくらい (0.0～1.0) かを知りたいことがある。特に口 (くち) のシェイプの場合、すでに口パクをしている時に同じカテゴリのシェイプを動かすと、非常に見苦しい表情になって破綻する。しかし、なぜかDxLibではアニメーションによるシェイプの数値を知る方法が無い。  
+アニメーション情報 (.vmd) 付きのMV1ファイルでシェイプ (PmxEditorで言うモーフ) を動かしている時、例えば現在まばたきがどのくらい (0.0～1.0) の数値かを知りたいことがある。特に口 (くち) のシェイプの場合、すでに口パクをしている時に同じカテゴリのシェイプを動かすと、非常に見苦しい表情になって破綻する。しかし、なぜかDxLibではアニメーションによるシェイプの数値を知る方法が無い。  
 `MV1GetShapeRate` という関数は `MV1SetShapeRate` でセットした数値を知るための物なので、何もセットしていなければ 0.0 しか返さない。  
 
 まばたきをしている最中にダメージをくらって ＞＜ のシェイプにしたい場合、隠し関数である `MV1SetAttachAnimUseShapeFlag` で FALSE を指定し、VMDアニメーションによる動きを止め、全てのシェイプを 0.0 にし、必要なシェイプを `MV1SetShapeRate` で動かす。注意が必要なのは、`MV1SetAttachAnimUseShapeFlag` は全てのシェイプに影響があること。目だけ独自に動かしたい、あとはアニメーション情報で動いて、ということはできない。  
@@ -86,7 +86,7 @@ VRoidから出力すると一般的なPMXモデルとサイズが異なる場合
 - 髪の毛などの色が違う ⇒ なんとかしろ。  
 - 陰影が無い ⇒ PmxEditorで適当なtoonXX.bmpを使用する。  
 - 髪の毛がだらーんと垂れたり暴れる ⇒ 髪の剛体とJointをいったん全削除する。髪のボーン名が判別不明なので前髪1とかに置き換える。まぁ各部分の根本だけでよいだろう。で、選択ボーン ⇒ 基礎剛体/連結Jointの作成 でひたすら剛体とJointの組みあわせを作る。剛体は物理＋ボーンにしておく。できた（正確には作りかけの）Jointを 部位A --> 頭 ---> 部位A　の構成になるようにひたすら作る。これで、少しはましな挙動にはなる・・・のだが希望する動きではないのでいろいろいじろう。  
-- モデルによっては腕やスカートの透明テクスチャが適切に処理されない ⇒ VRoid StudioのデフォルトモデルのうちVitaはスカートや腕の周りに透明ピクセルのあるテクスチャが使用されているが、DxLibはデフォルトでは普通に描画してしまう。このため「色は何もないが向こうが見えない」ような変な状態になる。Zバッファに描画されるため、その奥に描けないという問題が起きる。ということで該当する材質MToon(11)の2つについて、PmxEditorでエッジを無効にしてアルファを0にする。んで、描画側ではDxLib::MV1SetMaterialDrawAlphaTest(nHandle, 材質番号, TRUE, DX_CMP_GREATEREQUAL, 16とか適当 ) により材質によって描き分ける。MV1SetMaterialDrawAlphaTestAllで全材質に設定してもまぁいいのだが、やはり負荷を下げるため必要に応じて使い分けるのがよいだろう。[bP](https://dxlib.xsrv.jp/cgi/patio/read.cgi?no=150)ではモデルごとに材質（と閾値になるアルファ値）を指定できるようにしてある。  
+- モデルによっては腕やスカートの透明テクスチャが適切に処理されない ⇒ VRoid StudioのデフォルトモデルのうちVitaはスカートや腕の周りに透明ピクセルのあるテクスチャが使用されているが、DxLibはデフォルトでは普通に描画してしまう。このため「色は何もないが向こうが見えない」ような変な状態になる。Zバッファに描画されるため、その奥に描けないという問題が起きる。ということで該当する材質MToon(11)の2つについて、PmxEditorでエッジを無効にしてアルファを0にする。んで、描画側では `MV1SetMaterialDrawAlphaTest(nHandle, 材質番号, TRUE, DX_CMP_GREATEREQUAL, 16とか適当 )` により材質によって描き分ける。`MV1SetMaterialDrawAlphaTestAll` で全材質に設定してもまぁいいのだが、やはり負荷を下げるため必要に応じて使い分けるのがよいだろう。[bP](https://dxlib.xsrv.jp/cgi/patio/read.cgi?no=150)ではモデルごとに材質（と閾値になるアルファ値）を指定できるようにしてある。  
 
 ちなみに DxLib Model Viewer での読み込みオプションは、  
 - 法線再計算 をON  
@@ -143,7 +143,7 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int) {
 と適当に書く。  
 ファイル ⇒ 名前を付けて保存で 上書き保存ボタンの右の ▼ をクリックし、エンコード付きで保存 ⇒ Unicode (UTF-8 シグネチャ付き) - コードページ 65001 で保存する。  
 プロジェクト ⇒ DxLibMake のプロパティから、構成マネージャー ⇒ アクティブソリューションプラットフォームを、  
-Win32から 新規作成 に変更し、ARM⇒x64 にさらに変更する。（以降、x64 Debug のみで説明）  
+Win32から 新規作成 に変更し、ARM⇒x64 に変更する。（以降、x64 Debug のみで説明）  
 
 残りのプロパティも設定する。
 
@@ -169,7 +169,8 @@ E:\DX3\DxLibMake に「DxUseCLib スタティックリンクライブラリに�
 
 |ファイル                                          |バージョンとかファイル名とか|
 |:------------------------------------------------|:-------------------|
-|Bullet Physics|後述の理由により、Ver.2.75一択。しかし https://pybullet.org/wordpress/ を見ても 2.8系しかない。<br>検索すると https://code.google.com/archive/p/bullet/downloads?page=3 にあった。bullet-2.75.zip をGET|
+|Bullet Physics|後述の理由により、Ver.2.75一択。しかし https://pybullet.org/wordpress/ を見ても 2.8系しかない。  
+検索すると https://code.google.com/archive/p/bullet/downloads?page=3 にあった。bullet-2.75.zip をGET|
 |libpng|1.6.35 (lpng1635.zip)|
 |zlib|1.2.11 (zlib1211.zip)|
 |libjpeg|9c (jpegsr9c.zip)|
@@ -220,7 +221,7 @@ __pragma(warning(disable:4996))　を追加したり、一か所どっかエラ�
 ビルド出来たらDOS窓から BulletChange.exe E:\DX3\EXT_LIB\bullet-2.75\src と実行し、しばらく待つと変換が完成する。  
 
 E:\DX3\EXT_LIB\bullet-2.75\src\LinearMath　にある btScalar.h　のバックアップを取っておく。  
-btScalar.h をテキストエディタで開き、D_SIMD_FORCE_INLINE D_btScalar D_btSqrt(D_btScalar y) 関数の数行目にある　/* hoist out the の後が文字化けしているので、削って　/* hoist out the 1/2 */　とでもしておく    
+btScalar.h をテキストエディタで開き、`D_SIMD_FORCE_INLINE D_btScalar D_btSqrt(D_btScalar y)` 関数の数行目にある　`/* hoist out the` の後が文字化けしているので、削って　`/* hoist out the 1/2 */`　とでもしておく    
 (Shift-JISでは表示できない文字が入っている。秀丸で欧文フォーマットで開くと読めるが、特に必要ないので消しておく）
 
 E:\DX3\EXT_LIB\jpeg-9c にある jconfig.vc を jconfig.h にリネームする。  
@@ -248,8 +249,8 @@ E:\DX3\EXT_LIB\Ogg\include;
 E:\DX3\EXT_LIB\opusfile-0.11\include;E:\DX3\EXT_LIB\opus-1.2.1\include;E:\DX3\EXT_LIB\bullet-2.75\src;E:\DX3\EXT_LIB\jpeg-9c;E:\DX3\EXT_LIB\lpng1635;E:\DX3\EXT_LIB\tiff-4.0.9\libtiff;E:\DX3\EXT_LIB\zlib-1.2.11;E:\DX3\EXT_LIB\Vorbis\include;E:\DX3\EXT_LIB\Vorbis\lib;E:\DX3\EXT_LIB\Theora\include;E:\DX3\EXT_LIB\Ogg\include;%(AdditionalIncludeDirectories)
 
 こんな感じ。  
-いつも思うのだが、Visual Studio のフォルダ指定ダイアログとかテキストボックスとか、いつまでこんな狭い状態で使わせるのかね。
-これで終了。ビルド・実行もOK（のはず）。
+いつも思うのだが、Visual Studio のフォルダ指定ダイアログとかテキストボックスとか、いつまでこんな狭い状態で使わせるのかね。  
+とは言え、これで終了。ビルド・実行もOK（のはず）。  
 
 ***
 
@@ -267,7 +268,7 @@ int SetCreateSoundDataType(DX_SOUNDDATATYPE_MEMNOPRESS); // 通常読み込み�
 
 ## 読み込んだGRAPHが静止画か動画かを判別する
 
-DxLibは静止画でも動画でも気にすることなく`LoadGraph()`で読み込むが、それが静止画なのか動画なのかを知りたいことがある。リズムゲームでよく使用されるスクリプト`BMS`の世界では、スクリプト上`BGA.bmp`と書かれていても実際に存在するファイルは`BGA.jpg`で、でも中身はMPEG1だったりすることがあるため、拡張子はさっぱりアテにならん。以下の関数の戻り値で判別できる。  
+DxLibは静止画でも動画でも気にすることなく`LoadGraph()`で読み込むが、それが静止画なのか動画なのかを知りたいことがある。リズムゲームでよく使用されるスクリプト `BMS` の世界では、スクリプト上 `BGA.bmp` と書かれていても実際に存在するファイルは `BGA.jpg` で、でも中身は `MPEG1` だったりすることがあるため、拡張子はさっぱりアテにならん。以下の関数の戻り値で判別できる。  
 
 ```C++:
 int GetLastUpdateTimeMovieToGraph(int GraphHandle);
@@ -293,13 +294,13 @@ int SetCreateDrawValidGraphZBufferBitDepth(int BitDepth);
 // 作成するように設定されていないと効果ありません )
 ```
 
-前者の関数はそのまんま。普通はそれだけでよいが、バックバッファとは別にオフスクリーンを`MakeScreen()`で作成し、そこに描画する場合には、後者の関数も実行しないとオフスクリーンのZバッファ深度が16bitのままになる。
+前者の関数はそのまんま。普通はそれだけでよいが、バックバッファとは別にオフスクリーンを `MakeScreen()` で作成し、そこに描画する場合には、後者の関数も実行しないとオフスクリーンのZバッファ深度が16bitのままになる。
 
 ***
 
 ## SetWindowSizeで思い通りのサイズ変更ができない場合
 
-実行直後にウィンドウのサイズ（というかクライアントエリアのサイズ）を、`SetWindowSize()`によって1280x720⇒640x360にサイズ変更するだけのコードだが、これはうまくいかない。
+実行直後にウィンドウのサイズ（というかクライアントエリアのサイズ）を、`SetWindowSize()` によって1280x720⇒640x360にサイズ変更するだけのコードだが、これはうまくいかない。
 
 ```C++:
 #include "DxLib.h"
@@ -331,7 +332,7 @@ int APIENTRY WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLi
 ```
 
 サイズは確かに変わるが、クライアントエリアの周辺に変な隙間ができ、ゴミも表示される。  
-DxLibは`SetHookWinProc()`によりWndProcを設定できるが、WndProc中の`return`の部分に問題がある。ここは  
+DxLibは `SetHookWinProc()` によりWndProcを設定できるが、WndProc中の `return` の部分に問題がある。ここは  
 
 ```C++:
 LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
@@ -340,7 +341,7 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 }
 ```
 
-でいいとのこと。「DxLibでもメッセージ処理を実施しているため0を返してください」とのこと。
+でいいとのこと。作者さん曰く「DxLibでもメッセージ処理を実施しているため、0を返してください」とのこと。
 
 ***
 
