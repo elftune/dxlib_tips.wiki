@@ -38,6 +38,30 @@ while (CheckHandleASyncLoad(nHandle) != FALSE)
 
 まばたきをしている最中にダメージをくらって ＞＜ のシェイプにしたい場合、隠し関数である `MV1SetAttachAnimUseShapeFlag` で FALSE を指定し、VMDアニメーションによる動きを止め、全てのシェイプを 0.0 にし、必要なシェイプを `MV1SetShapeRate` で動かす。注意が必要なのは、`MV1SetAttachAnimUseShapeFlag` は全てのシェイプに影響があること。目だけ独自に動かしたい、あとはアニメーション情報で動いて、ということはできない。  
 
+(2019/02/15 追記)  
+待望の関数が追加された。
+
+```
+// 指定シェイプの有効率を設定する
+int MV1SetShapeRate( int MHandle, int ShapeIndex, float Rate, int Type = DX_MV1_SHAPERATE_ADD ) ;
+
+第四の引数 Type に指定できる値は以下の二種類で、DX_MV1_SHAPERATE_ADD がこれまでのバージョンの動作と同じになる。
+
+	// 元の値に加算
+	#define DX_MV1_SHAPERATE_ADD		(0)
+
+	// 元の値に上書き
+	#define DX_MV1_SHAPERATE_OVERWRITE	(1)
+
+// 指定シェイプの有効率を取得する( 戻り値  0.0f:0% ～ 1.0f:100% )
+	float MV1GetShapeApplyRate( int MHandle, int ShapeIndex ) ;
+
+MV1SetShapeRate で指定した値がそのまま戻り値となる MV1GetShapeRate と異なり、アニメーションのシェイプ情報なども
+加味した値が戻り値となる。
+第４引数に DX_MV1_SHAPERATE_OVERWRITE を指定した場合はずっとその数値のままになるので、初期状態に戻したい場合は
+第４引数を DX_MV1_SHAPERATE_ADD に、第３引数 0.0f にして MV1SetShapeRate を呼ぶ。
+```
+
 ***
 
 ## VRM(.vrm)をPMX(.pmx)に変換してMMDやDxLibで使う
