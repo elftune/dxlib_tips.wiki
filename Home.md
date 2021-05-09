@@ -382,3 +382,12 @@ int SetCreateSoundIgnoreLoopAreaInfo(int IgnoreFlag);
 // LoadSoundMem などで読み込むサウンドデータにループ範囲情報があっても無視するかどうかを
 // 設定する( TRUE:無視する  FALSE:無視しない( デフォルト ) )
 ```
+***
+
+## [iOS] バグ修正
+
+しばらく見ていなかったがiOS版の修正があった。
+2019年時点でLoadGraph()はフォルダ指定できたが、LoadSoundMem()はフォルダ指定が機能しておらず、ファイル名しか通らなかった。今回確認したら修正されていた。
+また、MessageUI.Frameworkの追加が必要になったこと、Temp版ではDebug/Release/実機/Simulatorの4つの構成になっていること、などの違いが見られた。
+
+***
